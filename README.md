@@ -10,6 +10,19 @@ CodeGuard is a local-first validation workbench for competitive-programming prob
 
 The database is created at `.codeguard\codeguard.sqlite3`. Set `CODEGUARD_HOME` to choose another local data directory or `CODEGUARD_PORT` to choose a different port.
 
+## Deploy to Render
+
+The app is configured as a single-user Render web service with HTTP Basic Auth and a persistent 1 GB disk for SQLite.
+
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint**, connect `Prateishtha/AI-Corrector`, and select the `main` branch. Render reads `render.yaml`.
+3. During setup, enter a private username and a long unique password for `CODEGUARD_USERNAME` and `CODEGUARD_PASSWORD`. These are required before the service is internet-accessible. Never commit credentials.
+4. Create the web service. Render supplies HTTPS and the persistent `/var/data` disk. Wait for `/api/health` to pass, then open the service URL and sign in with the credentials you configured.
+
+This deployment uses a paid Render web-service plan because durable SQLite storage requires a persistent disk. Basic Auth protects one shared, single-user workspace; do not share its credentials. The public health endpoint intentionally remains unauthenticated for hosting health checks and exposes only engine status.
+
+For any other public host, configure HTTPS at the reverse proxy, set `CODEGUARD_HOST=0.0.0.0`, provide both authentication environment variables, and mount persistent storage at the `CODEGUARD_HOME` directory. Do not expose the server without both authentication variables configured. Local startup continues to bind only to `127.0.0.1`.
+
 ## What works
 
 - **Restricted Python AST interpreter:** Executes a constrained subset without calling `exec`, `eval`, or native Python. It accepts a single named function with positional parameters; assignments, `if`, bounded `for`/`while`, return, arithmetic/comparisons, lists/tuples, indexing, and a small set of built-ins (`len`, `range`, `abs`, `max`, `min`, `sum`, `sorted`) are supported. List `.append()` is the only supported method call.
@@ -29,7 +42,7 @@ The backend uses only Python's standard library. Run its automated tests with:
 python -m unittest -v test_codeguard.py
 ```
 
-The loopback-only JSON API is documented by its routes in `codeguard.py`. Key routes are `/api/health`, `/api/demos`, `/api/state`, `/api/validate`, `/api/minimize`, `/api/analyze`, `/api/backup`, and `/api/restore`.
+The JSON API is documented by its routes in `codeguard.py`. Key routes are `/api/health`, `/api/demos`, `/api/state`, `/api/validate`, `/api/minimize`, `/api/analyze`, `/api/backup`, and `/api/restore`. When `CODEGUARD_USERNAME` and `CODEGUARD_PASSWORD` are set, all routes except the hosting health check require HTTP Basic Auth. POST requests also enforce same-origin checks.
 
 ## Important limitations
 

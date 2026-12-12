@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import ast
+import base64
 import hashlib
+import hmac
 from functools import lru_cache
 import json
 import math
@@ -841,8 +843,44 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(body)
+
+    def authorized(self) -> bool:
+        username = os.environ.get("CODEGUARD_USERNAME", "")
+        password = os.environ.get("CODEGUARD_PASSWORD", "")
+        if not username and not password:
+            return True
+        header = self.headers.get("Authorization", "")
+        scheme, separator, encoded = header.partition(" ")
+        if not separator or scheme.lower() != "basic":
+            return False
+        try:
+            credentials = base64.b64decode(encoded, validate=True).decode("utf-8")
+        except (ValueError, UnicodeDecodeError):
+            return False
+        supplied_username, delimiter, supplied_password = credentials.partition(":")
+        return bool(
+            delimiter
+            and hmac.compare_digest(supplied_username, username)
+            and hmac.compare_digest(supplied_password, password)
+        )
+
+    def require_auth(self) -> bool:
+        if self.authorized():
+            return True
+        body = b"Authentication required."
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="CodeGuard", charset="UTF-8"')
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+        return False
 
     def read_json(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0"))
@@ -859,6 +897,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path != "/api/health" and not self.require_auth():
+            return
         if parsed.path == "/api/health":
             self.send_json(200, {
                 "ok": True, "offline": True, "product": "CodeGuard",
@@ -904,10 +944,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         try:
+            if not self.require_auth():
+                return
             origin = self.headers.get("Origin")
             if origin:
                 parsed_origin = urllib.parse.urlparse(origin)
-                if parsed_origin.hostname not in ("127.0.0.1", "localhost") or parsed_origin.port != self.server.server_port:
+                request_host = self.headers.get("Host", "").lower()
+                if (parsed_origin.scheme not in ("http", "https")
+                        or parsed_origin.netloc.lower() != request_host
+                        or parsed_origin.path not in ("", "/")
+                        or parsed_origin.username is not None
+                        or parsed_origin.password is not None):
                     self.send_json(403, {"error": "Cross-origin requests are not allowed."})
                     return
             data = self.read_json()
@@ -1118,10 +1165,18 @@ class LocalServer(ThreadingHTTPServer):
 
 
 def main() -> None:
+    username = os.environ.get("CODEGUARD_USERNAME", "")
+    password = os.environ.get("CODEGUARD_PASSWORD", "")
+    if bool(username) != bool(password):
+        raise SystemExit("Set both CODEGUARD_USERNAME and CODEGUARD_PASSWORD, or leave both empty.")
     init_db()
-    port = int(os.environ.get("CODEGUARD_PORT", "8765"))
-    server = LocalServer(("127.0.0.1", port), Handler)
-    print(f"CodeGuard is running at http://127.0.0.1:{port} (offline, local only).")
+    port = int(os.environ.get("PORT", os.environ.get("CODEGUARD_PORT", "8765")))
+    host = os.environ.get("CODEGUARD_HOST", "127.0.0.1")
+    server = LocalServer((host, port), Handler)
+    if host in ("127.0.0.1", "localhost"):
+        print(f"CodeGuard is running at http://127.0.0.1:{port} (offline, local only).")
+    else:
+        print(f"CodeGuard is listening on {host}:{port}. Configure HTTPS at the hosting proxy.")
     print("Candidate source is interpreted from an allowlisted AST; it is never run as native Python.")
     try:
         server.serve_forever()

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: codeguard
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python codeguard.py
+    healthCheckPath: /api/health
+    disk:
+      name: codeguard-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: CODEGUARD_HOME
+        value: /var/data/codeguard
+      - key: CODEGUARD_HOST
+        value: 0.0.0.0
+      - key: CODEGUARD_USERNAME
+        sync: false
+      - key: CODEGUARD_PASSWORD
+        sync: false

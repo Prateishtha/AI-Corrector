@@ -1,8 +1,13 @@
+import base64
 import json
 import random
 import tempfile
+import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 import codeguard
 
@@ -104,6 +109,50 @@ class InterpreterTests(unittest.TestCase):
         self.assertIn("stress", tag)
         with self.assertRaises(ValueError):
             codeguard.validate_args("binary-search", [[2, 1], 2])
+
+    def test_deployment_basic_auth_and_same_origin_protection(self):
+        auth = "Basic " + base64.b64encode(b"setter:private-test-password").decode("ascii")
+        with patch.dict("os.environ", {"CODEGUARD_USERNAME": "setter", "CODEGUARD_PASSWORD": "private-test-password"}):
+            server = codeguard.LocalServer(("127.0.0.1", 0), codeguard.Handler)
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            base_url = f"http://127.0.0.1:{server.server_port}"
+            try:
+                with urlopen(base_url + "/api/health") as response:
+                    self.assertEqual(response.status, 200)
+
+                with self.assertRaises(HTTPError) as unauthenticated:
+                    urlopen(base_url + "/")
+                self.assertEqual(unauthenticated.exception.code, 401)
+                self.assertIn("Basic", unauthenticated.exception.headers["WWW-Authenticate"])
+                unauthenticated.exception.close()
+
+                request = Request(base_url + "/api/demos", headers={"Authorization": auth})
+                with urlopen(request) as response:
+                    self.assertEqual(response.status, 200)
+
+                body = json.dumps({
+                    "demo_id": "binary-search", "candidate": codeguard.DEMOS["binary-search"]["candidate"]
+                }).encode()
+                cross_origin = Request(
+                    base_url + "/api/analyze", data=body, method="POST",
+                    headers={"Authorization": auth, "Origin": "https://attacker.example", "Content-Type": "application/json"},
+                )
+                with self.assertRaises(HTTPError) as forbidden:
+                    urlopen(cross_origin)
+                self.assertEqual(forbidden.exception.code, 403)
+                forbidden.exception.close()
+
+                same_origin = Request(
+                    base_url + "/api/analyze", data=body, method="POST",
+                    headers={"Authorization": auth, "Origin": base_url, "Content-Type": "application/json"},
+                )
+                with urlopen(same_origin) as response:
+                    self.assertEqual(response.status, 200)
+            finally:
+                server.shutdown()
+                thread.join(timeout=3)
+                server.server_close()
 
 
 if __name__ == "__main__":
