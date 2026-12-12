@@ -1,55 +1,49 @@
-# CodeCorrector
+# CodeGuard — Offline Adversarial Intelligence
 
-**Trust the change. Verify the impact.** CodeCorrector is a local, browser-based regression validator for supported JavaScript functions that accept numeric arrays. It compares a baseline implementation and an edited implementation against expected outputs, helping surface regressions before a change is merged.
+CodeGuard is a local-first validation workbench for competitive-programming problem setters. It probes supported Python function templates with reproducible adversarial inputs, compares both reference and candidate implementations with independent template oracles, and keeps validation evidence in SQLite.
 
-## Run locally
+## Start on Windows
 
-1. Open this folder in VS Code.
-2. Install/enable the VS Code **Live Server** extension if it is not already available.
-3. Right-click `index.html` and choose **Open with Live Server** (or open the folder's served URL).
-4. Choose a demo in the sidebar and click **Run regression tests**.
+1. Install Python 3.10 or later (no packages are needed).
+2. Open this folder in VS Code and run `.\start.bat`, or start the server directly with `python codeguard.py`.
+3. Open **http://127.0.0.1:8765**. The server binds to loopback only. Press Ctrl+C in the terminal to stop it.
 
-No build step, API key, account, or package install is required. The interface uses local system-font fallbacks and has no runtime dependency on a remote service.
+The database is created at `.codeguard\codeguard.sqlite3`. Set `CODEGUARD_HOME` to choose another local data directory or `CODEGUARD_PORT` to choose a different port.
 
-## Deploy on GitHub Pages
+## What works
 
-The `Deploy to GitHub Pages` workflow enables Pages and publishes the site on every push to `main`. The site will be available at `https://prateishtha.github.io/AI-Corrector/` after the workflow completes.
+- **Restricted Python AST interpreter:** Executes a constrained subset without calling `exec`, `eval`, or native Python. It accepts a single named function with positional parameters; assignments, `if`, bounded `for`/`while`, return, arithmetic/comparisons, lists/tuples, indexing, and a small set of built-ins (`len`, `range`, `abs`, `max`, `min`, `sum`, `sorted`) are supported. List `.append()` is the only supported method call.
+- **Hard source/input/step bounds:** 24 KB of source, 1,200 AST nodes, 25,000 interpreter steps per function call, bounded ranges, 64-element generated arrays, a 12-second suite ceiling, and a 2 MB HTTP request ceiling. Imports, attributes, filesystem operations, networking, subprocesses, native execution, and unsupported syntax are rejected.
+- **Five editable templates and working demonstrations:** Binary-search boundary, maximum subarray, duplicate handling, sorting assumption (`kth_smallest`), and off-by-one counting. Statements and constraints are editable notes, while the independent oracle and generators deliberately remain tied to the selected template.
+- **Actual differential validation:** Both editable implementations are interpreted per input and compared with an independent built-in oracle. Expected results are never copied from the candidate. A failing case can be minimized by bounded element deletion.
+- **Reproducible test design:** Boundary, negative, duplicate, sorted/reverse, randomized, and 64-element stress cases; selectable suites of 10, 50, 100, 500, 1,000, or 10,000 cases; configurable integer seed; custom JSON argument lists.
+- **Measured analytics:** Executed/passed/failed counts, observed pass rate, boundary coverage, adversarial and stress pass performance, execution time, repeat-run consistency, and a bundled-demo mutation probe. Heuristic confidence is `pass_rate × (0.55 + 0.25 × boundary_coverage + 0.20 × adversarial_coverage)` and is explicitly not a correctness guarantee.
+- **Error analysis and persistent learning:** Exact parser/runtime line numbers where available, confirmed oracle mismatches, rule-based misconception hints, recurring local Error DNA, saved corrections and verification results, version snapshots, simple diffs, and an SVG pass-rate timeline.
+- **Offline workspace tools:** Local demo checkout entitlement, JSON diagnostic export, logical SQLite backup/merge-restore, project deletion, and mistake-history clearing. No network calls, accounts, API credentials, external fonts, CDNs, or third-party packages.
 
-## Architecture
+## API and tests
 
-- `index.html` — dashboard layout and controls.
-- `styles.css` — responsive midnight developer interface.
-- `app.js` — UI state, analytics, custom cases, diff view, timeline, and report downloads.
-- `engine.js` — edge/fuzz generation, expected-output comparison, classification, risk metrics, and bounded counterexample minimization.
-- `worker.js` — executes each baseline and modified function in a short-lived Web Worker; each worker is terminated after its response or timeout.
-- `demos.js` — three original/buggy/fixed examples and their demonstration inputs.
-- `tests.js` — browser-run acceptance checks available with `?test=1`.
+The backend uses only Python's standard library. Run its automated tests with:
 
-The three supported demo contracts are `findMax(array)` (empty input returns `null`), `binarySearch(sortedArray, target)` (returns an index or `-1`), and `removeDuplicates(array)` (preserves first-seen order). Expected outputs are computed by independent reference logic in the engine; custom tests use the expected value supplied by the user.
+```powershell
+python -m unittest -v test_codeguard.py
+```
 
-## Demonstration workflow
+The loopback-only JSON API is documented by its routes in `codeguard.py`. Key routes are `/api/health`, `/api/demos`, `/api/state`, `/api/validate`, `/api/minimize`, `/api/analyze`, `/api/backup`, and `/api/restore`.
 
-1. Select **Maximum element**. The baseline works while the modified version initializes its maximum to zero.
-2. Run tests and inspect the red regression cells; a negative-only array is a minimal counterexample. Rule-based analysis explains the suspicious initialization.
-3. Click **Apply suggested fix**. CodeCorrector applies the known minimal fix and reruns the same suite, then shows before/after trust and modified success rates.
-4. Add a custom array and expected value. The new custom case is executed with the suite.
-5. Export the verification results as JSON or CSV.
-6. Repeat with Binary search and Remove duplicates to demonstrate an inclusive-boundary regression and unsorted duplicate handling.
+## Important limitations
 
-**Generate edge cases** adds contract-aware arrays; **Seeded fuzz** adds 12 reproducible cases using seed `1337`. **Code DNA diff** shows line-level additions and removals. Select a regression heatmap cell to inspect outputs and try the bounded counterexample minimizer.
+- CodeGuard is **not** a general Python runtime. Native arbitrary-code execution is intentionally disabled. It cannot safely support arbitrary standard-library algorithms, imports, recursion, classes, comprehensions, generators, external files, C++, or Java. Unsupported syntax fails visibly rather than falling back to execution.
+- The five template oracles encode their listed contracts; editing the statement/constraint text does not create a new oracle or automatically validate changed constraints.
+- The static misconception and predictive hints are hand-authored pattern rules, not a trained model. Unrecognized algorithms are not claimed to be understood.
+- Python integers do not overflow; integer-overflow analysis is not applicable in these Python templates. No native compiler is enabled.
+- Suite size is a requested maximum. The 12-second safety limit can stop large suites early; the response and dashboard show actual executed count and mark a limited run.
+- Confidence summarizes finite observed evidence only. It is not proof of algorithmic correctness. The mutation metric tests the bundled known faulty example for the selected template, not a general mutation-testing engine.
+- CodeGuard is for offline practice and pre-publication validation, not live contest assistance or submissions.
 
-## Metrics and classifications
+## Files
 
-Every test is classified as Passed, Regression, Existing failure, Improved, Runtime error, or Timeout. Regression risk is `regressions / original-passing tests × 100`; trust score is `100 − risk`. When no original tests pass, risk and trust are **N/A**. The deployment gate blocks regressions, requests review for other failures, and says **Verified on test suite** only when all cases pass. This score measures observed risk in this specific test suite; it is not a correctness guarantee.
-
-## Testing
-
-With Live Server running, open `?test=1` (for example `http://127.0.0.1:5500/?test=1`). The browser executes the acceptance suite and writes its JSON result to `document.body.dataset.testResults` and the developer console. Checks cover regressions and suggested fixes for all three demos, custom expected outputs, worker timeouts, and malformed code.
-
-## Limitations and security
-
-- The prototype intentionally supports JavaScript functions with numeric-array inputs only. It is not a general-purpose test runner or language-agnostic validator.
-- Rule-based root-cause explanations recognize a few known patterns; they do not call or emulate an AI model.
-- Test coverage is finite. Passing this suite does not establish universal correctness; expected outputs and input contracts still matter.
-- Workers isolate execution from the page's main JavaScript context and are terminated on timeout, but **a Web Worker is not a complete security sandbox for hostile code**. Do not execute untrusted code in a sensitive browser profile. This prototype does not provide a hardened network or operating-system sandbox.
-- Run from a local web server such as VS Code Live Server so `worker.js` can be loaded consistently; `file://` worker behavior varies by browser.
+- `codeguard.py` — loopback server, AST interpreter, adversarial generator, analysis, persistence, reports, and demo entitlement.
+- `index.html`, `styles.css`, `app.js` — offline responsive dashboard and local workflows.
+- `test_codeguard.py` — automated engine, safety, reproducibility, persistence, and demonstration checks.
+- `start.bat` — Windows startup helper.

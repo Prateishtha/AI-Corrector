@@ -1,0 +1,4 @@
+.venv/
+.codeguard/
+__pycache__/
+*.py[cod]

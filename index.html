@@ -4,121 +4,127 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d18">
-  <title>CodeCorrector — Trust the change. Verify the impact.</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="CodeGuard: offline adversarial testing and solution validation.">
+  <title>CodeGuard — Offline Adversarial Intelligence</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="CodeCorrector home">
-        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 8v8c0 7-4.7 11.4-11 13C9.7 27.4 5 23 5 16V8l11-5Z"/><path d="m11 16 3.2 3.2L21.5 12"/></svg></span>
-        <span><strong>codecorrector</strong><small>CHANGE VALIDATOR</small></span>
-      </a>
-      <div class="workspace-label">WORKSPACE</div>
-      <nav class="side-nav" aria-label="Main navigation">
-        <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Overview <span class="nav-count">01</span></a>
-        <a class="nav-item" href="#editors"><span class="nav-icon">⌘</span> Code comparison</a>
-        <a class="nav-item" href="#results"><span class="nav-icon">▤</span> Test results</a>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview"><span class="brand-icon">⬡</span><span><b>CodeGuard</b><small>OFFLINE ADVERSARIAL INTELLIGENCE</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="#overview" class="nav-link active" data-section="overview"><span>◫</span>Overview</a>
+        <a href="#validator" class="nav-link" data-section="validator"><span>⌘</span>Code Validator</a>
+        <a href="#lab" class="nav-link" data-section="lab"><span>⌁</span>Adversarial Lab</a>
+        <a href="#confidence" class="nav-link" data-section="confidence"><span>◉</span>Confidence Analytics</a>
+        <a href="#detector" class="nav-link" data-section="detector"><span>⌕</span>Error Detector</a>
+        <a href="#dna" class="nav-link" data-section="dna"><span>◈</span>Error DNA</a>
+        <a href="#history" class="nav-link" data-section="history"><span>↻</span>Correction History</a>
+        <a href="#stress" class="nav-link" data-section="stress"><span>ϟ</span>Stress Testing</a>
+        <a href="#reports" class="nav-link" data-section="reports"><span>▤</span>Reports</a>
+        <a href="#pro" class="nav-link" data-section="pro"><span>✦</span>CodeGuard Pro</a>
+        <a href="#settings" class="nav-link" data-section="settings"><span>⚙</span>Settings</a>
       </nav>
-      <div class="sidebar-section">
-        <div class="workspace-label">DEMO ALGORITHMS</div>
-        <button class="demo-link" data-demo="max"><span class="demo-dot violet"></span> Maximum element</button>
-        <button class="demo-link" data-demo="binary"><span class="demo-dot cyan"></span> Binary search</button>
-        <button class="demo-link" data-demo="dedupe"><span class="demo-dot orange"></span> Remove duplicates</button>
-      </div>
       <div class="sidebar-bottom">
-        <div class="local-badge"><span></span> LOCAL · NO API KEYS</div>
-        <div class="profile"><div class="avatar">CC</div><div><strong>CodeCorrector Lab</strong><small>Prototype workspace</small></div><span class="profile-more">···</span></div>
+        <div class="offline-card"><i></i><div><b>OFFLINE READY</b><small>Local engine · No API keys</small></div></div>
+        <div class="profile"><div class="avatar">CG</div><div><b>Local workspace</b><small id="projectBadge">default project</small></div><span class="profile-menu">···</span></div>
       </div>
     </aside>
-
-    <main class="main-content">
+    <main class="main">
       <header class="topbar">
-        <div class="breadcrumbs">Workspace <span>/</span> <strong>Regression overview</strong></div>
-        <div class="topbar-right"><span class="worker-status"><i></i> ISOLATED WORKER</span><button class="icon-button" id="helpButton" title="About CodeCorrector">?</button></div>
+        <div class="top-left"><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle sidebar">☰</button><div class="crumb">CodeGuard <span>/</span> <b id="crumbLabel">Overview</b></div></div>
+        <div class="top-right"><span class="engine-badge"><i></i> RESTRICTED PYTHON AST ENGINE</span><button class="help-btn" id="helpButton" title="Execution and safety details">?</button></div>
       </header>
-      <div class="page-wrap">
-        <section class="page-heading" id="overview">
-          <div>
-            <div class="eyebrow"><span class="pulse"></span> BEHAVIOURAL VALIDATION</div>
-            <h1>Regression intelligence<span class="heading-period">.</span></h1>
-            <p>Trust the change. Verify the impact. Compare behaviour before you merge.</p>
+      <div class="content">
+        <section class="view-section" id="overview">
+          <div class="hero">
+            <div><div class="eyebrow"><i></i> HOLOCRON 2026 · PROBLEM STATEMENT 4</div><h1>Test the assumptions.<br><em>Before they ship.</em></h1><p>Adversarial test design and offline solution validation for problem setters.</p></div>
+            <div class="hero-actions"><button class="btn ghost" id="loadDemo">↗ Load demonstration</button><button class="btn primary" data-go="validator">Run a validation <span>→</span></button></div>
           </div>
-          <div class="heading-actions"><button class="button secondary" id="loadDemo">↗ <span>Load demo</span></button><button class="button secondary" id="resetButton">↻ <span>Reset</span></button><button class="button primary" id="runTests"><span class="play-icon">▶</span> Run regression tests</button></div>
-        </section>
-
-        <section class="gate-bar" id="deploymentGate" aria-live="polite">
-          <div class="gate-symbol">◉</div><div class="gate-copy"><strong>READY TO VALIDATE</strong><span>Run the suite to evaluate this change</span></div><div class="gate-right">DEPLOYMENT GATE <span class="gate-chevron">⌄</span></div>
-        </section>
-
-        <section class="metrics-grid" aria-label="Test analytics">
-          <article class="metric-card"><div class="metric-top"><span>TOTAL TEST CASES</span><span class="metric-icon">▤</span></div><div class="metric-value" id="totalMetric">—</div><div class="metric-sub">edge cases + custom tests</div><div class="metric-rule"><i id="totalBar"></i></div></article>
-          <article class="metric-card"><div class="metric-top"><span>REGRESSIONS</span><span class="metric-icon red-icon">↘</span></div><div class="metric-value" id="regressionMetric">—</div><div class="metric-sub" id="regressionSub">originally passing → now failing</div><div class="metric-rule red-rule"><i id="regressionBar"></i></div></article>
-          <article class="metric-card"><div class="metric-top"><span>TRUST SCORE</span><span class="metric-icon violet-icon">✳</span></div><div class="metric-value" id="trustMetric">—<small>%</small></div><div class="metric-sub" id="trustSub">observed regression risk</div><div class="metric-rule violet-rule"><i id="trustBar"></i></div></article>
-          <article class="metric-card"><div class="metric-top"><span>EXECUTION TIME</span><span class="metric-icon cyan-icon">◷</span></div><div class="metric-value" id="timeMetric">—<small>ms</small></div><div class="metric-sub">worker execution · both versions</div><div class="metric-rule cyan-rule"><i id="timeBar"></i></div></article>
-        </section>
-
-        <section class="workbench-panel" id="editors">
-          <div class="section-header workbench-header">
-            <div><div class="section-title">Change workbench <span class="live-pill">JS</span></div><div class="section-caption">Supported functions · numeric arrays</div></div>
-            <div class="tool-actions"><button class="text-button" id="edgeButton">✧ Generate edge cases</button><button class="text-button" id="fuzzButton">⟳ Seeded fuzz</button><button class="text-button" id="diffButton">⇆ Code DNA diff</button></div>
+          <div class="notice safety"><span>⬡</span><div><b>Local, constrained execution</b><p>Candidate Python is interpreted from an allowlisted syntax tree. Native Python, imports, file access and network access are disabled. Unsupported syntax is reported, not executed.</p></div><span class="notice-tag">SAFE MODE</span></div>
+          <div class="metric-row" id="overviewMetrics">
+            <article class="metric-card"><div class="metric-label">CASES EXECUTED <span>▤</span></div><strong id="metricTotal">—</strong><small>actual completed tests</small><div class="metric-line"><i id="totalFill"></i></div></article>
+            <article class="metric-card"><div class="metric-label">TEST PASS RATE <span class="cyan">✓</span></div><strong id="metricPass">—</strong><small>passed ÷ executed</small><div class="metric-line cyan-line"><i id="passFill"></i></div></article>
+            <article class="metric-card"><div class="metric-label">HEURISTIC CONFIDENCE <span class="violet">✧</span></div><strong id="metricConfidence">—</strong><small>not a correctness guarantee</small><div class="metric-line violet-line"><i id="confidenceFill"></i></div></article>
+            <article class="metric-card"><div class="metric-label">EXECUTION TIME <span class="cyan">◷</span></div><strong id="metricTime">—</strong><small>reference + candidate interpreter</small><div class="metric-line cyan-line"><i id="timeFill"></i></div></article>
           </div>
-          <div class="editor-grid">
-            <div class="editor-card">
-              <div class="editor-head"><div class="editor-label"><span class="editor-dot original-dot"></span> ORIGINAL CODE <span class="version-tag">BASELINE</span></div><span class="editor-meta" id="originalMeta">JavaScript · editable</span></div>
-              <div class="editor-body"><div class="line-numbers" id="originalLines" aria-hidden="true">1</div><textarea id="originalCode" spellcheck="false" aria-label="Original JavaScript code"></textarea></div>
-            </div>
-            <div class="editor-card modified-card">
-              <div class="editor-head"><div class="editor-label"><span class="editor-dot modified-dot"></span> AI-MODIFIED CODE <span class="version-tag changed-tag">CHANGED</span></div><span class="editor-meta" id="modifiedMeta">JavaScript · editable</span></div>
-              <div class="editor-body"><div class="line-numbers" id="modifiedLines" aria-hidden="true">1</div><textarea id="modifiedCode" spellcheck="false" aria-label="AI-modified JavaScript code"></textarea></div>
-            </div>
+          <div class="dashboard-grid">
+            <article class="panel quick-panel"><div class="panel-heading"><div><h2>Validation workspace</h2><p>Pick a known input contract, inspect its faulty example, then run it.</p></div><span class="status-chip">LOCAL</span></div><div class="template-grid" id="templateCards"></div></article>
+            <article class="panel signal-panel"><div class="panel-heading"><div><h2>Latest signal</h2><p id="latestCaption">No validation run yet.</p></div><span class="signal-icon">⌁</span></div><div id="latestSignal" class="signal-empty">Load a demonstration or choose a problem template to begin.</div><div class="activity-foot"><span>SESSION HISTORY</span><b id="sessionCount">0</b></div></article>
           </div>
-          <div class="editor-footer"><div class="function-chip"><span>ƒ</span> <code id="functionName">findMax(array)</code></div><div class="editor-footer-right"><span class="editor-note">Run in isolated Web Workers with timeout protection</span><button class="button tiny-button" id="applyFix">✧ Apply suggested fix</button></div></div>
+          <article class="panel steps-panel"><div class="panel-heading"><div><h2>How CodeGuard validates</h2><p>Expected behavior comes from a distinct, built-in template oracle.</p></div></div><div class="steps"><div><b>01</b><strong>Define the contract</strong><small>Editable statement, constraints and Python function pair.</small></div><div><b>02</b><strong>Probe assumptions</strong><small>Seeded boundary, adversarial and stress inputs.</small></div><div><b>03</b><strong>Compare & learn</strong><small>Counterexamples, evidence-based categories and local history.</small></div></div></article>
         </section>
 
-        <section class="insight-grid">
-          <article class="panel heatmap-panel">
-            <div class="section-header"><div><div class="section-title">Regression heatmap</div><div class="section-caption">Each cell represents one behaviour test · select to inspect</div></div><span class="count-pill" id="heatmapCount">0 TESTS</span></div>
-            <div class="heatmap-legend"><span><i class="legend-pass"></i>Passed</span><span><i class="legend-regression"></i>Regression</span><span><i class="legend-failure"></i>Existing failure</span><span><i class="legend-improved"></i>Improved</span></div>
-            <div class="heatmap-cells" id="heatmapCells"><div class="empty-state">Run tests to map behaviour across the suite.</div></div>
-            <div class="selected-test" id="selectedTest"><div class="empty-state compact">Test details appear here when you select a heatmap cell.</div></div>
-          </article>
-          <article class="panel analytics-panel">
-            <div class="section-header"><div><div class="section-title">Suite health</div><div class="section-caption">Expected-output comparison</div></div><span class="chart-mark">◌</span></div>
-            <div class="health-row"><div><span>Original success rate</span><strong id="originalRate">—</strong></div><div class="health-track"><i class="original-fill" id="originalRateBar"></i></div></div>
-            <div class="health-row"><div><span>Modified success rate</span><strong id="modifiedRate">—</strong></div><div class="health-track"><i class="modified-fill" id="modifiedRateBar"></i></div></div>
-            <div class="health-row"><div><span>Passed tests</span><strong id="passedMetric">—</strong></div><div class="health-track"><i class="passed-fill" id="passedBar"></i></div></div>
-            <div class="risk-explainer"><span class="risk-icon">ⓘ</span><div><strong>How trust is calculated</strong><p>Trust = 100 − regression risk. Risk is regressions ÷ tests passed by original × 100. It reflects this suite only, not universal correctness.</p></div></div>
-            <div class="timeline" id="timeline"><div class="timeline-title">VERIFICATION TIMELINE</div><div class="timeline-empty">Events will appear as you validate changes.</div></div>
-          </article>
+        <section class="view-section" id="validator">
+          <div class="section-title-row"><div><div class="eyebrow">01 / CORE VALIDATION</div><h1>Code Validator</h1><p>Analyze a supported function contract against an independent oracle.</p></div><div class="header-actions"><label class="compact-label">Project <input id="projectId" value="default" maxlength="80"></label><button class="btn primary" id="runButton">▶ Run validation</button></div></div>
+          <div class="panel contract-panel"><div class="field-grid"><label>Problem template<select id="demoSelect"></select></label><label>Test cases<select id="caseCount"><option>10</option><option>50</option><option>100</option><option>500</option><option>1000</option><option>10000</option></select></label><label>Reproducible seed<input id="seedInput" type="number" value="1337"></label></div><div class="contract-copy"><div><span class="micro-label">PROBLEM STATEMENT</span><textarea id="statementInput" rows="2"></textarea></div><div><span class="micro-label">INPUT CONSTRAINTS</span><textarea id="constraintsInput" rows="2"></textarea></div></div><div class="format-row"><span class="micro-label">SUPPORTED INPUT FORMAT</span><code id="formatText"></code><span class="format-chip">Python subset · numeric arrays</span></div><div class="muted">Statement and constraint panels are editable notes; the independent oracle and generated cases remain tied to the selected built-in template.</div></div>
+          <div class="code-grid">
+            <article class="editor-card"><div class="editor-head"><span><i class="editor-dot ref-dot"></i> REFERENCE SOLUTION</span><small>Oracle-checked · editable</small></div><textarea class="code-editor" id="referenceCode" spellcheck="false" aria-label="Reference Python solution"></textarea></article>
+            <article class="editor-card"><div class="editor-head"><span><i class="editor-dot candidate-dot"></i> CANDIDATE SOLUTION</span><small>Restricted interpreter · editable</small></div><textarea class="code-editor" id="candidateCode" spellcheck="false" aria-label="Candidate Python solution"></textarea></article>
+          </div>
+          <div class="editor-actions"><div id="predictiveHint" class="predictive-hint">Predictive scan checks known patterns before a run. It is rule-based, not a trained model.</div><div><button class="btn ghost" id="resetCandidate">Restore demo candidate</button><button class="btn ghost" id="applyFix">✧ Apply suggested correction</button><button class="btn primary" id="runButtonBottom">Run validation →</button></div></div>
+          <div id="runProgress" class="run-progress hidden"><i></i><span>Interpreting test suite…</span><b id="progressText">0 cases</b></div>
+          <article class="panel results-panel" id="results"><div class="panel-heading"><div><h2>Execution results</h2><p id="resultSummary">Results from the latest run appear here.</p></div><button class="btn ghost" id="rerunButton">↻ Rerun same suite</button></div><div class="result-table-wrap"><table><thead><tr><th>CASE / INPUT</th><th>EXPECTED</th><th>REFERENCE</th><th>CANDIDATE</th><th>CLASSIFICATION</th><th></th></tr></thead><tbody id="resultsTable"><tr><td colspan="6" class="empty-cell">No completed validation yet.</td></tr></tbody></table></div></article>
         </section>
 
-        <section class="panel results-panel" id="results">
-          <div class="section-header results-heading"><div><div class="section-title">Test results <span class="result-count" id="resultCount">0</span></div><div class="section-caption">Original and modified outputs against independent expectations</div></div><div class="results-actions"><button class="button secondary small-button" id="addTestButton">＋ Add custom test</button><button class="button secondary small-button" id="rerunButton">↻ Rerun tests</button><div class="export-wrap"><button class="button secondary small-button" id="exportButton">↓ Export report <span>⌄</span></button><div class="export-menu hidden" id="exportMenu"><button data-format="json">Download JSON</button><button data-format="csv">Download CSV</button></div></div></div></div>
-          <div class="table-wrap"><table><thead><tr><th>TEST CASE</th><th>INPUT</th><th>EXPECTED</th><th>ORIGINAL</th><th>MODIFIED</th><th>STATUS</th><th></th></tr></thead><tbody id="resultsBody"><tr><td class="table-empty" colspan="7">No test results yet. Run regression tests to see the behavioural diff.</td></tr></tbody></table></div>
-          <div class="results-foot"><span id="resultsSummary">Waiting for first validation run</span><span>Expected outputs independently calculated <b>·</b> Local execution only</span></div>
+        <section class="view-section" id="lab">
+          <div class="section-title-row"><div><div class="eyebrow">02 / TEST DESIGN</div><h1>Adversarial Lab</h1><p>Generate reproducible edge, duplicate, sorted, reverse, negative and randomized cases.</p></div><button class="btn primary" id="runLab">Generate & run suite</button></div>
+          <div class="panel lab-panel"><div class="panel-heading"><div><h2>Case design strategy</h2><p>Each generated case carries a label so its contribution is inspectable.</p></div><span class="status-chip">SEED <b id="labSeedLabel">1337</b></span></div><div class="case-type-grid" id="caseTypeGrid"></div><div class="lab-footer"><label>Case count <select id="labCount"><option>10</option><option>50</option><option>100</option><option>500</option><option>1000</option><option>10000</option></select></label><button class="btn ghost" id="minimizeSelected">⌕ Minimize selected failure</button></div></div>
+          <div class="panel"><div class="panel-heading"><div><h2>Custom counterexample</h2><p>Supply function arguments as a JSON list, matching the selected template signature.</p></div></div><div class="custom-row"><input id="customArgs" placeholder='Example: [[-5, -2]] or [[1, 4, 8], 8]'><button class="btn secondary" id="addCustomCase">＋ Add case & validate</button></div><div class="muted" id="customCaseHint"></div><div id="customCaseList" class="custom-case-list"></div></div>
         </section>
 
-        <section class="panel diff-panel hidden" id="diffPanel"><div class="section-header"><div><div class="section-title">Code DNA diff</div><div class="section-caption">Line-level changes between baseline and modified implementations</div></div><button class="close-button" id="closeDiff">×</button></div><div class="diff-content" id="diffContent"></div></section>
-        <footer class="page-footer"><span>CODECORRECTOR <b>·</b> BEHAVIOURAL REGRESSION INTELLIGENCE</span><span>Built for thoughtful merges <span class="footer-heart">♥</span></span></footer>
+        <section class="view-section" id="confidence">
+          <div class="section-title-row"><div><div class="eyebrow">03 / CONFIDENCE INTELLIGENCE</div><h1>Confidence Analytics</h1><p>All values derive from completed executions; confidence remains heuristic.</p></div><span class="status-chip">OBSERVED EVIDENCE</span></div>
+          <div class="confidence-layout"><article class="panel gauge-panel"><div class="panel-heading"><div><h2>Heuristic confidence</h2><p>Weighted evidence score · never a correctness proof</p></div></div><div class="gauge-wrap"><svg viewBox="0 0 220 130" role="img" aria-label="Heuristic confidence meter"><path class="gauge-track" d="M25 112 A85 85 0 0 1 195 112"/><path id="gaugeArc" class="gauge-value" d="M25 112 A85 85 0 0 1 195 112"/></svg><strong id="gaugeValue">—<small>%</small></strong><span>HEURISTIC SCORE</span></div><div id="coverageDisclosure" class="disclosure">Run a validation to calculate a score. Finite tests cannot establish universal correctness.</div></article><article class="panel analytics-panel"><div class="panel-heading"><div><h2>Suite performance</h2><p>Breakdown of observed, executed cases.</p></div></div><div id="confidenceBars" class="bar-list"><div class="empty-state">Run the validator to populate actual metrics.</div></div></article></div>
+          <article class="panel formula-panel"><div class="panel-heading"><div><h2>Formula & interpretation</h2><p>Confidence is deliberately distinct from actual pass percentage.</p></div></div><code class="formula">score = pass_rate × (0.55 + 0.25 × boundary_coverage + 0.20 × adversarial_coverage)</code><p>Boundary and adversarial coverage are fractions of executed cases. The heuristic is an evidence summary, not a mathematical guarantee of correctness. A test pass rate of 100% only describes this finite suite.</p><div id="advancedConfidence" class="pro-note"></div></article>
+        </section>
+
+        <section class="view-section" id="detector">
+          <div class="section-title-row"><div><div class="eyebrow">04 / DIAGNOSTICS</div><h1>Intelligent Error Detector</h1><p>Confirmed execution mismatches and explicitly labeled static suspicions.</p></div><span class="status-chip">RULE-BASED · NO AI CLAIMS</span></div>
+          <div class="panel detector-panel"><div class="panel-heading"><div><h2>Latest diagnostic</h2><p>Choose an execution result to inspect its evidence.</p></div></div><div id="diagnosticDetail" class="empty-state">No diagnostic selected.</div></div>
+          <div class="panel"><div class="panel-heading"><div><h2>Classification guide</h2><p>Source locations appear only when Python reports an exact line.</p></div></div><div class="classification-grid"><div><b>Confirmed</b><span>Parser/runtime error, or candidate output mismatches the template oracle.</span></div><div><b>Heuristic suspicion</b><span>Static pattern hints that must be checked against the contract and evidence.</span></div><div><b>Unsupported</b><span>Syntax outside the interpreter allowlist is rejected, never executed.</span></div></div></div>
+        </section>
+
+        <section class="view-section" id="dna">
+          <div class="section-title-row"><div><div class="eyebrow">05 / PERSISTENT MISTAKE MEMORY</div><h1>Error DNA</h1><p>Local recurring patterns, triggers, source snapshots and verified corrections.</p></div><div><button class="btn ghost" id="clearHistory">Clear mistake history</button></div></div>
+          <div class="metric-row dna-metrics"><article class="metric-card"><div class="metric-label">RECORDED PATTERNS</div><strong id="dnaPatterns">0</strong><small>fingerprints in this project</small></article><article class="metric-card"><div class="metric-label">RECURRENCE EVENTS</div><strong id="dnaOccurrences">0</strong><small>observed mismatch occurrences</small></article><article class="metric-card"><div class="metric-label">MOST FREQUENT</div><strong id="dnaTop">—</strong><small>from stored evidence</small></article></div>
+          <article class="panel"><div class="panel-heading"><div><h2>Recorded mistake fingerprints</h2><p id="dnaCaption">Only observed validation mismatches appear here.</p></div></div><div class="dna-list" id="dnaList"><div class="empty-state">No recorded mistakes yet.</div></div></article>
+          <article class="panel hidden" id="crossProjectPanel"><div class="panel-heading"><div><h2>Cross-project error intelligence <span class="pro-pill">PRO</span></h2><p>Local aggregate of saved project records.</p></div></div><div id="crossProjectList" class="dna-list"></div></article>
+        </section>
+
+        <section class="view-section" id="history">
+          <div class="section-title-row"><div><div class="eyebrow">06 / CODE EVOLUTION</div><h1>Correction History</h1><p>Version timeline, same-contract pass rate, diffs and restorable snapshots.</p></div><span class="status-chip" id="versionCount">0 VERSIONS</span></div>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Observed pass-rate evolution</h2><p>SVG chart from saved validation runs in this project.</p></div></div><div id="historyChart" class="history-chart"><div class="empty-state">Run a validation to start the version timeline.</div></div></article>
+          <article class="panel"><div class="panel-heading"><div><h2>Saved code versions</h2><p>Restore copies a saved candidate into the editor; it does not erase newer versions.</p></div></div><div id="versionList" class="version-list"><div class="empty-state">No saved versions.</div></div></article>
+        </section>
+
+        <section class="view-section" id="stress">
+          <div class="section-title-row"><div><div class="eyebrow">07 / SCALE CHECKS</div><h1>Stress Testing</h1><p>Run a reproducible 1,000 or 10,000 case suite with bounded input sizes.</p></div><button class="btn primary" id="stressButton">ϟ Run stress suite</button></div>
+          <article class="panel stress-panel"><div class="panel-heading"><div><h2>Stress profile</h2><p>Array dimensions are capped at 64; interpreter steps are capped per call.</p></div><span class="status-chip">MAX 10,000 CASES</span></div><div class="stress-controls"><label>Suite size<select id="stressCount"><option>1000</option><option>10000</option></select></label><label>Seed<input id="stressSeed" type="number" value="1337"></label><button class="btn secondary" id="runStressSettings">Run configured stress suite</button></div><div id="stressSummary" class="muted">No stress suite executed yet.</div></article>
+        </section>
+
+        <section class="view-section" id="reports">
+          <div class="section-title-row"><div><div class="eyebrow">08 / LOCAL EXPORTS</div><h1>Reports</h1><p>Export validation evidence or back up this offline workspace.</p></div></div>
+          <article class="panel reports-panel"><div class="report-tile"><div class="report-icon">▤</div><div><h2>Diagnostic report</h2><p>Latest test suite, failures, metrics, and seed as JSON.</p></div><button class="btn secondary" id="exportReport">Download report</button></div><div class="report-tile"><div class="report-icon">⬡</div><div><h2>Workspace backup</h2><p>Projects, sessions, error DNA, versions, and local entitlement.</p></div><button class="btn secondary" id="backupButton">Export backup</button></div><div class="report-tile"><div class="report-icon">↥</div><div><h2>Restore backup</h2><p>Merge a CodeGuard JSON backup into this local database.</p></div><label class="btn secondary file-button">Choose backup<input id="restoreFile" type="file" accept=".json,application/json"></label></div></article>
+        </section>
+
+        <section class="view-section" id="pro">
+          <div class="pro-hero"><div><div class="eyebrow">OPTIONAL LOCAL ENTITLEMENT</div><h1>CodeGuard <em>Pro</em></h1><p>One-time demonstration unlock. No card details, credentials, or real payment.</p></div><button class="btn primary" id="upgradeButton">Unlock demo Pro · ₹10</button></div>
+          <article class="panel comparison-panel"><div class="panel-heading"><div><h2>Feature comparison</h2><p>All required core validation capabilities remain available in Free.</p></div><span id="entitlementStatus" class="status-chip">FREE · ₹0</span></div><div class="comparison-table"><div class="comparison-row comparison-head"><b>Capability</b><b>Free · ₹0</b><b>Pro · demo ₹10</b></div><div class="comparison-row"><span>Offline constrained validation, test generation & error detection</span><b>Included</b><b>Included</b></div><div class="comparison-row"><span>Local error memory & version history</span><b>Included</b><b>Included</b></div><div class="comparison-row"><span>Cross-project error intelligence</span><b>—</b><b>Enabled locally</b></div><div class="comparison-row"><span>Advanced confidence & regression analytics</span><b>Basic</b><b>Advanced view</b></div><div class="comparison-row"><span>Exportable reports & advanced SVG history</span><b>Basic JSON</b><b>Enabled locally</b></div></div><p class="fine-print">Demonstration checkout only. Entitlement persists in local SQLite; there is no payment provider integration.</p></article>
+        </section>
+
+        <section class="view-section" id="settings">
+          <div class="section-title-row"><div><div class="eyebrow">09 / LOCAL SETTINGS</div><h1>Settings</h1><p>Project scope, database backup, retention and execution limitations.</p></div></div>
+          <article class="panel settings-panel"><div class="setting-row"><div><b>Active project identifier</b><small>Error memory and versions are scoped to this local project name.</small></div><label><input id="settingsProject" value="default" maxlength="80"><button class="btn secondary" id="saveProject">Use project</button></label></div><div class="setting-row"><div><b>Clear all Error DNA</b><small>Deletes stored mistake fingerprints across projects; sessions and code versions remain.</small></div><button class="btn danger" id="clearAllHistory">Clear DNA</button></div><div class="setting-row"><div><b>Delete current project</b><small>Deletes its sessions, source history, and mistake records. This cannot be undone.</small></div><button class="btn danger" id="deleteProject">Delete project</button></div><div class="setting-row"><div><b>Execution safety</b><small>AST interpreter; no imports, networking, native code, or filesystem operations.</small></div><span class="status-chip">LOCAL ONLY</span></div><div class="setting-row"><div><b>Python support</b><small>Five function templates; bounded loops and an explicit expression/statement allowlist.</small></div><span class="status-chip">SEE README</span></div></article>
+        </section>
+
+        <footer class="footer"><span>CODEGUARD <b>·</b> OFFLINE ADVERSARIAL INTELLIGENCE</span><span>Local-first validation · No cloud · No contest assistance</span></footer>
       </div>
     </main>
   </div>
-  <dialog id="customDialog" class="modal">
-    <form method="dialog" id="customForm">
-      <div class="modal-heading"><div><span class="eyebrow">CUSTOM VALIDATION</span><h2>Add a test case</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
-      <p class="modal-copy">Supply a numeric array, optional target (binary search), and expected output.</p>
-      <label>Array input <input id="customArray" required placeholder="-3, 0, 8"></label>
-      <label id="customTargetWrap">Target <input id="customTarget" type="number" placeholder="Optional for binary search"></label>
-      <label>Expected output <input id="customExpected" required placeholder="-3 or [1, 2]"></label>
-      <div class="modal-error" id="customError"></div>
-      <div class="modal-actions"><button class="button secondary" value="cancel">Cancel</button><button class="button primary" id="saveCustom" value="default">Add custom test</button></div>
-    </form>
-  </dialog>
+  <dialog id="upgradeDialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><div class="eyebrow">DEMO CHECKOUT · NO REAL PAYMENT</div><h2>Unlock CodeGuard Pro</h2><p>₹10 one-time demonstration entitlement, stored in the local database. No card or UPI details are requested.</p><div class="checkout-total"><span>Demo unlock</span><b>₹10</b></div><button class="btn primary full" id="confirmCheckout" value="default">Confirm demo unlock</button><small>Payment gateway is intentionally not connected.</small></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="demos.js"></script>
-  <script src="engine.js"></script>
-  <script src="tests.js"></script>
-  <script src="app.js"></script>
+  <script src="/app.js" defer></script>
 </body>
 </html>
