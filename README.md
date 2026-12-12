@@ -11,6 +11,10 @@
 
 No build step, API key, account, or package install is required. The interface uses local system-font fallbacks and has no runtime dependency on a remote service.
 
+## Deploy on GitHub Pages
+
+The `Deploy to GitHub Pages` workflow publishes the site on every push to `main`. In the repository settings, open **Pages** and set the build source to **GitHub Actions**. The site will be available at `https://prateishtha.github.io/AI-Corrector/` after the workflow completes.
+
 ## Architecture
 
 - `index.html` — dashboard layout and controls.
