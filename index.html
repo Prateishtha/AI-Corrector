@@ -123,6 +123,7 @@
       </div>
     </main>
   </div>
+  <dialog id="loginDialog"><form id="loginForm"><div class="eyebrow">PROTECTED API SESSION</div><h2>Sign in to CodeGuard</h2><p>Enter the credentials configured for your protected CodeGuard backend. Credentials are kept in this tab only.</p><label>Username<input id="loginUser" autocomplete="username" required></label><label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label><div id="loginError" class="login-error" role="alert"></div><button class="btn primary full" type="submit">Sign in</button></form></dialog>
   <dialog id="upgradeDialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><div class="eyebrow">DEMO CHECKOUT · NO REAL PAYMENT</div><h2>Unlock CodeGuard Pro</h2><p>₹10 one-time demonstration entitlement, stored in the local database. No card or UPI details are requested.</p><div class="checkout-total"><span>Demo unlock</span><b>₹10</b></div><button class="btn primary full" id="confirmCheckout" value="default">Confirm demo unlock</button><small>Payment gateway is intentionally not connected.</small></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/app.js" defer></script>

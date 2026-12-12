@@ -23,6 +23,17 @@ This deployment uses a paid Render web-service plan because durable SQLite stora
 
 For any other public host, configure HTTPS at the reverse proxy, set `CODEGUARD_HOST=0.0.0.0`, provide both authentication environment variables, and mount persistent storage at the `CODEGUARD_HOME` directory. Do not expose the server without both authentication variables configured. Local startup continues to bind only to `127.0.0.1`.
 
+## Deploy the dashboard on Netlify
+
+Netlify serves the static dashboard; the authenticated Python/SQLite API still runs on Render. Netlify Functions proxies `/api/*` server-side, keeping browser requests same-origin. The browser sends the Basic Auth header only to the Netlify site; the proxy forwards it to the Render API over HTTPS.
+
+1. Deploy the Render Blueprint above first and wait for its HTTPS service URL.
+2. In Netlify, choose **Add new site → Import an existing project**, connect this GitHub repository, and deploy the `main` branch. Netlify detects `netlify.toml`; its build publishes only `index.html`, `app.js`, `styles.css`, and `_headers`.
+3. In the Netlify site settings, add `CODEGUARD_BACKEND_URL` with the Render origin, for example `https://your-codeguard-service.onrender.com` (no path or credentials), then trigger a new deploy.
+4. Open the Netlify URL. The dashboard prompts for the Render `CODEGUARD_USERNAME` and `CODEGUARD_PASSWORD`; these are held in the current browser tab's session storage and forwarded only through the Netlify function to the Render backend.
+
+Netlify and Render are separate services; the Netlify frontend alone is not the backend. A working public deployment needs both services and the Render persistent disk. The backend health endpoint is public for Render's health check; application data and API routes require Basic Auth.
+
 ## What works
 
 - **Restricted Python AST interpreter:** Executes a constrained subset without calling `exec`, `eval`, or native Python. It accepts a single named function with positional parameters; assignments, `if`, bounded `for`/`while`, return, arithmetic/comparisons, lists/tuples, indexing, and a small set of built-ins (`len`, `range`, `abs`, `max`, `min`, `sum`, `sorted`) are supported. List `.append()` is the only supported method call.
@@ -60,3 +71,5 @@ The JSON API is documented by its routes in `codeguard.py`. Key routes are `/api
 - `index.html`, `styles.css`, `app.js` — offline responsive dashboard and local workflows.
 - `test_codeguard.py` — automated engine, safety, reproducibility, persistence, and demonstration checks.
 - `start.bat` — Windows startup helper.
+- `render.yaml` — protected Python API and persistent SQLite service.
+- `netlify.toml`, `_headers`, `netlify/functions/codeguard-api.mjs` — static-site build, security headers, and authenticated same-origin API proxy.

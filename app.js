@@ -5,7 +5,9 @@
   const state = {
     demos: [], demo: null, latest: null, selectedRow: null, customCases: [],
     projectId: localStorage.getItem("codeguard.project") || "default",
-    db: null, running: false, demoMode: true
+    db: null, running: false, demoMode: true,
+    authHeader: sessionStorage.getItem("codeguard.auth") || null,
+    loginPromise: null, loginResolver: null
   };
   const caseTypes = [
     ["Boundary", "First, last, absent and empty candidates where permitted."],
@@ -33,17 +35,74 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => node.classList.remove("show"), 3300);
   }
-  async function request(path, body) {
+  async function request(path, body, authAttempts) {
     const options = body === undefined ? {} : {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     };
+    if (state.authHeader) {
+      if (!options.headers) options.headers = {};
+      options.headers.Authorization = state.authHeader;
+    }
     const response = await fetch(path, options);
+    if (response.status === 401 && (authAttempts || 0) < 2) {
+      state.authHeader = null;
+      sessionStorage.removeItem("codeguard.auth");
+      try { await response.body.cancel(); } catch (_) {}
+      const token = await ensureLogin((authAttempts || 0) ? "Those credentials were rejected. Try again." : "");
+      if (!token) throw new Error("Authentication is required to use the CodeGuard API.");
+      return request(path, body, (authAttempts || 0) + 1);
+    }
     let data;
     try { data = await response.json(); } catch (_) { throw new Error("The local server returned an invalid response."); }
-    if (!response.ok) throw new Error(data.error || "Local request failed.");
+    if (!response.ok) {
+      if (response.status === 401) {
+        state.authHeader = null;
+        sessionStorage.removeItem("codeguard.auth");
+      }
+      throw new Error(data.error || (response.status === 401 ? "Login rejected. Reload the page to try again." : "Local request failed."));
+    }
     return data;
+  }
+  function ensureLogin(message) {
+    if (state.loginPromise) return state.loginPromise;
+    state.loginPromise = new Promise((resolve) => {
+      state.loginResolver = resolve;
+      $("loginError").textContent = message || "";
+      $("loginUser").value = "";
+      $("loginPassword").value = "";
+      $("loginDialog").showModal();
+      $("loginUser").focus();
+    }).finally(() => { state.loginPromise = null; });
+    return state.loginPromise;
+  }
+  function initializeLogin() {
+    $("loginForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const username = $("loginUser").value;
+      const password = $("loginPassword").value;
+      if (!username || !password) {
+        $("loginError").textContent = "Enter both username and password.";
+        return;
+      }
+      const binary = new TextEncoder().encode(username + ":" + password);
+      const encoded = btoa(Array.from(binary, (byte) => String.fromCharCode(byte)).join(""));
+      state.authHeader = "Basic " + encoded;
+      sessionStorage.setItem("codeguard.auth", state.authHeader);
+      $("loginPassword").value = "";
+      const resolve = state.loginResolver;
+      state.loginResolver = null;
+      $("loginDialog").close();
+      if (resolve) resolve(state.authHeader);
+    });
+    $("loginDialog").addEventListener("close", () => {
+      if (state.loginResolver) {
+        const resolve = state.loginResolver;
+        state.loginResolver = null;
+        resolve(null);
+      }
+    });
   }
   function currentProject() {
     const id = ($("projectId").value || $("settingsProject").value || "default").trim().slice(0, 80) || "default";
@@ -573,5 +632,6 @@
       toast("CodeGuard could not initialize: " + error.message);
     }
   }
+  initializeLogin();
   init();
 })();
